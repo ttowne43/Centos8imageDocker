@@ -15,3 +15,4 @@ RUN yum install python3-pip vim sudo krb5-workstation openssh-clients ansible sc
 
 USER scadmin
 RUN pip3 install boto boto3 awscli --user
+COPY --chown=scadmin .ssh /home/scadmin/.ssh/
