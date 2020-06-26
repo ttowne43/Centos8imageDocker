@@ -16,6 +16,7 @@ RUN yum install python3-pip vim sudo krb5-workstation openssh-clients ansible sc
 COPY *repo /etc/yum.repos.d/
 RUN yum install google-cloud-sdk azure-cli -y
 RUN echo 'scadmin    ALL=(ALL)     NOPASSWD: ALL' >> /etc/sudoers
+RUN yum update -y
 
 USER scadmin
 RUN pip3 install boto boto3 awscli --user
