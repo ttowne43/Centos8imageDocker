@@ -19,7 +19,7 @@ RUN echo 'scadmin    ALL=(ALL)     NOPASSWD: ALL' >> /etc/sudoers
 RUN yum update -y
 
 USER scadmin
-RUN pip3 install boto boto3 awscli py-zabbix zabbix-api --user
+RUN pip3 install boto boto3 awscli py-zabbix zabbix-api netaddr pyvmomi --user
 COPY --chown=scadmin .ssh /home/scadmin/.ssh/
 COPY --chown=scadmin .aws /home/scadmin/.aws/
 
