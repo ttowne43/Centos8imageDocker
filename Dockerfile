@@ -1,5 +1,8 @@
 # Use the official image as a parent image
-FROM centos:centos8
+#docker image build -t centos7image .
+#docker run -d -v /sys/fs/cgroup:/sys/fs/cgroup:ro -v /tmp/$(mktemp -d):/run -p 2222:22 centos7image
+
+FROM centos:centos7
 RUN useradd scadmin
 WORKDIR /home/scadmin
 # Set the working directory
@@ -26,3 +29,21 @@ COPY --chown=scadmin .aws /home/scadmin/.aws/
 WORKDIR /home/scadmin
 #RUN ansible-galaxy install andrewrothstein.terraform
 RUN wget -q https://releases.hashicorp.com/terraform/0.12.28/terraform_0.12.28_linux_amd64.zip; unzip terraform_0.12.28_linux_amd64.zip; mkdir bin; mv terraform bin
+
+USER root
+ENV container docker
+RUN (cd /lib/systemd/system/sysinit.target.wants/; for i in *; do [ $i == \
+systemd-tmpfiles-setup.service ] || rm -f $i; done); \
+rm -f /lib/systemd/system/multi-user.target.wants/*;\
+rm -f /etc/systemd/system/*.wants/*;\
+rm -f /lib/systemd/system/local-fs.target.wants/*; \
+rm -f /lib/systemd/system/sockets.target.wants/*udev*; \
+rm -f /lib/systemd/system/sockets.target.wants/*initctl*; \
+rm -f /lib/systemd/system/basic.target.wants/*;\
+rm -f /lib/systemd/system/anaconda.target.wants/*;
+VOLUME [ "/sys/fs/cgroup" ]
+RUN yum -y install openssh-server; yum clean all; systemctl enable sshd.service
+RUN systemctl enable systemd-user-sessions.service && ln -s /usr/lib/systemd/system/systemd-user-sessions.service /etc/systemd/system/default.target.wants/systemd-user-sessions.service
+EXPOSE 22
+CMD ["/usr/sbin/init"]
+
